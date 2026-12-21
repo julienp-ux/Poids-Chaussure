@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poids d’une chaussure par pointure</title>
+<meta name="claude:search" content="Calculateur qui estime le poids d’une chaussure dans une pointure à partir du poids pesé dans une autre. On choisit les deux pointures (US et EU) et le taux de variation par demi-pointure, avec un tableau de toutes les pointures.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef1f4;--card:#fff;--ink:#17222e;--soft:#56687a;--line:#c9d3dc;--acc:#1f5fd1;--hi:#dce8fb;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111a23;--card:#1a2632;--ink:#eaf1f7;--soft:#9fb1c2;--line:#334556;--acc:#7eaaff;--hi:#253c60;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111a23;--card:#1a2632;--ink:#eaf1f7;--soft:#9fb1c2;--line:#334556;--acc:#7eaaff;--hi:#253c60;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1.5rem 1rem}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 1rem}
+label{display:block;color:var(--soft);margin-bottom:.8rem}
+select,input{display:block;width:100%;margin-top:.25rem;padding:.65rem;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+output{display:block;border-block:3px solid var(--acc);padding:.8rem 0;margin:1.2rem 0;text-align:center}
+output b{display:block;font-size:3.2rem;line-height:1.1;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
+tr.sel{background:var(--hi);font-weight:700}
+p{color:var(--soft);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Poids d’une chaussure par pointure</h1>
+<label>Pointure pesée <select id="a"></select></label>
+<label>Poids mesuré (g) <input id="w" type="number" inputmode="decimal" min="1" step="any" value="250"></label>
+<label>Pointure recherchée <select id="b"></select></label>
+<p>Variation fixe : 1,5 % par demi-pointure US.</p>
+<output id="o" aria-live="polite"></output>
+<table><thead><tr><th>US</th><th>EU</th><th>Poids estimé</th></tr></thead><tbody id="t"></tbody></table>
+<p>Correspondance homme de type ASICS (US 9,5 = EU 43,5). Elle varie selon les marques : vérifiez l’étiquette de la chaussure. Les pointures EU absentes de la grille (36,5, 38,5, 41, 43, 45,5, 47,5) reçoivent une valeur US intermédiaire. Le taux est composé (× 1,015 à chaque demi-pointure), ainsi l’aller-retour entre deux pointures redonne le même poids.</p>
+</main>
+<script>
+const S=[[4,36],[4.25,36.5],[4.5,37],[5,37.5],[5.5,38],[5.75,38.5],[6,39],[6.5,39.5],[7,40],[7.5,40.5],[7.75,41],[8,41.5],[8.5,42],[9,42.5],[9.25,43],[9.5,43.5],[10,44],[10.5,44.5],[11,45],[11.25,45.5],[11.5,46],[12,46.5],[12.5,47],[12.75,47.5],[13,48]];
+const $=id=>document.getElementById(id);
+const f=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
+S.forEach((s,i)=>{for(const e of [$('a'),$('b')])e.add(new Option(`US ${s[0].toLocaleString('fr-FR')} / EU ${f(s[1])}`,i))});
+$('a').value=S.findIndex(s=>s[1]==43.5);$('b').value=S.findIndex(s=>s[1]==44.5);
+function calc(){
+  const a=+$('a').value,b=+$('b').value,w=parseFloat($('w').value),r=1.5;
+  if(!(w>0)){$('o').textContent='Saisissez un poids positif.';$('t').innerHTML='';return}
+  const p=i=>w*Math.pow(1+r/100,i-a);
+  const d=p(b)-w;
+  $('o').innerHTML=`Poids estimé en US ${S[b][0].toLocaleString('fr-FR')} (EU ${f(S[b][1])})<b>${f(p(b))} g</b>${d>0?'+':''}${f(d)} g par rapport à la pesée`;
+  $('t').innerHTML=S.map((s,i)=>`<tr class="${i==b?'sel':''}"><td>${s[0].toLocaleString('fr-FR')}</td><td>${f(s[1])}</td><td>${f(p(i))} g</td></tr>`).join('');
+}
+document.addEventListener('input',calc);calc();
+</script>
+</body>
+</html>
